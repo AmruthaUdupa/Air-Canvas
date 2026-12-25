@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Canvas</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #111; color: #eee; text-align: center; margin: 16px; }
+  img { width: 100%; max-width: 640px; aspect-ratio: 4/3; background: #222; border-radius: 8px; }
+  button, a { font: inherit; padding: 8px 16px; margin: 4px; border: 0; border-radius: 6px;
+              background: #eee; color: #111; cursor: pointer; text-decoration: none; display: inline-block; }
+</style>
+</head>
+<body>
+  <h1>Air Canvas</h1>
+  <p>Index finger: draw · Index + middle: select · Fist: pause</p>
+  <img id="video" alt="Camera feed appears here">
+  <div>
+    <button onclick="start()">Start</button>
+    <button onclick="stop()">Stop</button>
+    <button onclick="post('/action/undo')">Undo</button>
+    <button onclick="post('/action/clear')">Clear</button>
+    <a href="/save">Save PNG</a>
+  </div>
+  <label>Brush size
+    <input type="range" min="1" max="20" value="4"
+           onchange="post('/thickness', {value: this.value})">
+  </label>
+  <p id="status"></p>
+<script>
+const video = document.getElementById('video');
+const status = document.getElementById('status');
+async function post(url, body) {
+  const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                body: body ? JSON.stringify(body) : null});
+  const data = await res.json();
+  status.textContent = data.error || '';
+  return res.ok;
+}
+async function start() {
+  if (await post('/start')) video.src = '/video_feed?t=' + Date.now();
+}
+async function stop() {
+  await post('/action/stop');
+  video.removeAttribute('src');
+}
+</script>
+</body>
+</html>
